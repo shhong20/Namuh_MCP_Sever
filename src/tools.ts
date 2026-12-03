@@ -132,7 +132,7 @@ export function registerTools(server: McpServer, config: Config): void {
   // ── 메타 도구 3: 실제 호출 ──────────────────────────────────────────
   server.tool(
     "call_api",
-    "operationId 와 입력값으로 NH Open API 를 실제 호출합니다. 인증/헤더/Input_0 봉투는 자동 처리됩니다. 주문(거래) API 는 서버가 거래 활성화 모드(NHPLUG_ENABLE_TRADING=true)일 때만 호출됩니다.",
+    "operationId 와 입력값으로 NH Open API 를 실제 호출합니다. 인증/헤더/Input_0 봉투는 자동 처리됩니다. 주문(거래) API 는 이 서버에서 코드 수준으로 차단됩니다. 통합 손익 API로 대체한 구 경로는 호출하지 않습니다.",
     {
       operationId: z.string().describe("호출할 operationId"),
       input: z
