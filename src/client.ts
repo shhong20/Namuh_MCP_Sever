@@ -1,3 +1,4 @@
+import {assertForeignResponse,replacementFor} from "./foreign-response-guard.js";
 import {brokerFetch} from "./relay-transport.js";
 import { validateUrl, assertSecureTransport, type Config } from "./config.js";
 import { getAccessToken } from "./auth.js";
@@ -78,6 +79,8 @@ export async function callRest(
   pageMetadata = false,
   ctsFlag?: string
 ): Promise<any> {
+  const replacement=replacementFor(path);
+  if(replacement)throw Error("NH_LOCAL_LEGACY_API_DISABLED_USE_"+replacement);
   assertSecureTransport();
   const origin = validateUrl(config.baseUrl,"NHPLUG_BASE_URL");
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\") || path.includes("?") || path.includes("#"))
@@ -154,6 +157,7 @@ export async function callRest(
   // ---- HTTP 200 → 본문 그대로. 업무 판정은 하지 않는다 ----
   //      rsp_cd 를 해석하면 같은 코드가 API 마다 다른 뜻이라 반드시 오판한다.
   //      Output_* 와 rsp_cd·rsp_msg 가 모두 담긴 원본이 모델에게 그대로 전달된다.
+  assertForeignResponse(path,data);
   if (pageMetadata) return {
     data,
     continuation: {

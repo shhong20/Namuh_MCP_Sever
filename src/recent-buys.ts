@@ -1,3 +1,4 @@
+import {decimalValue} from "./foreign-response-guard.js";
 /** Conservative read-only buy-fill vs broker position valuation comparison. */
 export type RecentFill = {
   symbol: string; name: string; date: string; side: string; status: string;
@@ -31,9 +32,9 @@ export function analyzeRecentUsFills(
   // purchases of the same symbol exceed the remaining holding quantity.
   const filledByTicker = new Map<string,number>();
   for (const o of orders) {
+    if (o.side==="매수" && (decimalValue(o.filled_quantity)===null || o.filled_quantity<0))
+      return {ok:false,reason:"INVALID_FILL_QUANTITY",rows:[]};
     if (o.side==="매수" && o.filled_quantity>0) {
-      if (!Number.isFinite(o.filled_quantity) || !Number.isInteger(o.filled_quantity))
-        return {ok:false,reason:"INVALID_FILL_QUANTITY",rows:[]};
       filledByTicker.set(o.symbol,(filledByTicker.get(o.symbol)??0)+o.filled_quantity);
     }
   }
@@ -43,7 +44,8 @@ export function analyzeRecentUsFills(
       || f.execution_price_usd<=0)continue;
     const p=bySymbol.get(f.symbol);
     const marketPrice=(p && p.quantity>0) ? p.market_value_usd/p.quantity : null;
-    const holdingEnough = Boolean(p && p.quantity >= (filledByTicker.get(f.symbol)??0));
+    const sum=filledByTicker.get(f.symbol)??0;
+    const holdingEnough = Boolean(p && p.quantity>0 && (p.quantity>=sum || Math.abs(p.quantity-sum)<=Number.EPSILON*Math.max(p.quantity,sum)*4));
     const validity=holdingEnough && marketPrice!==null && Number.isFinite(marketPrice);
     const pnl=validity ? (marketPrice!-f.execution_price_usd)*f.filled_quantity : null;
     rows.push({

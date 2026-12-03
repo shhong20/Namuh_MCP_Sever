@@ -1,3 +1,4 @@
+import {replacementFor} from "./foreign-response-guard.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -66,7 +67,7 @@ export function loadOperations(): ApiOperation[] {
     for (const [path, methods] of Object.entries<any>(paths)) {
       const op = methods.post;
       if (!op) continue;
-      if (path.includes("#")) continue;
+      if (path.includes("#")||replacementFor(path)) continue;
       // The common spec also contains OAuth and account-list endpoints; do not expose
       // credential/token operations via generic call_api discovery.
       if (domain === "common" && !path.startsWith("/common/inquiry/v1/")) continue;
